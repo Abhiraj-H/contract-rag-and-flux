@@ -1,0 +1,23 @@
+EMPLOYMENT AGREEMENT
+
+This Employment Agreement ("Agreement") is made effective as of January 1, 2024, by and between TechCorp Inc., a Delaware corporation ("Employer"), and John Doe ("Employee").
+
+1. EMPLOYMENT. Employer shall employ Employee as a Senior Software Engineer. Employee accepts and agrees to such employment, and agrees to be subject to the general supervision, advice and direction of Employer and Employer's supervisory personnel.
+
+2. BEST EFFORTS OF EMPLOYEE. Employee agrees to perform faithfully, industriously, and to the best of Employee's ability, experience, and talents, all of the duties that may be required by the express and implicit terms of this Agreement, to the reasonable satisfaction of Employer.
+
+3. COMPENSATION OF EMPLOYEE. As compensation for the services provided by Employee under this Agreement, Employer will pay Employee an annual salary of $150,000, payable in accordance with Employer's usual payroll practices.
+
+4. CONFIDENTIALITY. Employee acknowledges that during the course of employment, Employee will have access to confidential software algorithms, client lists, and trade secrets ("Confidential Information"). Employee agrees not to disclose such Confidential Information to any third party without prior written consent from the Employer.
+
+5. TERMINATION. This Agreement may be terminated by either party upon thirty (30) days written notice. In the event of a breach of the Confidentiality clause, Employer may terminate this Agreement immediately without notice or severance pay.
+
+6. GOVERNING LAW. This Agreement shall be construed in accordance with the laws of the State of Delaware.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement on the date first above written.
+
+TechCorp Inc.
+By: Jane Smith, CEO
+
+Employee
+By: John Doe

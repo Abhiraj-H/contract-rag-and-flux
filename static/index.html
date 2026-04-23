@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GenAI Lab — RAG & Stable Diffusion</title>
+  <meta name="description" content="Interactive GenAI assignment demonstrating RAG pipelines with LangChain, prompt engineering, and Stable Diffusion image generation."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="logo">🧬</div>
+  <div>
+    <h1>GenAI Lab <span class="subtitle">RAG &amp; Stable Diffusion Explorer</span></h1>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <span class="status-text">Flask Server Active</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ===== API KEY BANNER ===== -->
+  <div class="api-banner">
+    <div class="icon">🔑</div>
+    <div style="flex:1">
+      <label>Hugging Face Access Token</label>
+      <input type="password" id="hf-token" placeholder="hf_xxxxxxxxxxxxxxxxxxxx"/>
+    </div>
+    <span id="token-status">🔒 Not set</span>
+  </div>
+
+  <!-- ===== TABS ===== -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('arch', this)">📐 Architecture</button>
+    <button class="tab-btn" onclick="switchTab('rag', this)">⚖️ RAG Pipeline</button>
+    <button class="tab-btn" onclick="switchTab('sd', this)">🎨 Image Generation</button>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- TAB: ARCHITECTURE                                                 -->
+  <!-- ================================================================ -->
+  <div class="tab-panel active" id="tab-arch">
+
+    <!-- Problem Definition -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Problem Definition</h2>
+        <span class="badge badge-purple">Criteria 1</span>
+      </div>
+      <p><strong>Use Case: Legal Document Assistant.</strong> Legal professionals need to find specific clauses across hundreds of pages of contracts. Traditional keyword search misses semantic meaning. Our RAG solution retrieves semantically relevant chunks and feeds them to an LLM for grounded, hallucination-free responses.</p>
+    </div>
+
+    <!-- RAG Architecture -->
+    <div class="card">
+      <div class="card-header">
+        <h2>RAG Architecture</h2>
+        <span class="badge badge-purple">Criteria 1</span>
+      </div>
+
+      <div class="arch-flow">
+        <div class="arch-node n-doc">📄 Legal Docs</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node n-embed">🔢 Embeddings<br><small>MiniLM-L6-v2</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node n-db">🗄️ FAISS<br><small>Vector DB</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node n-llm">🧠 LLM<br><small>Llama 3 8B</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node n-out">✅ Answer</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="arch-block">
+          <h3>🔍 Retriever</h3>
+          <p>Searches FAISS using cosine similarity on the embedded user query. Returns the top-K most relevant document chunks for context.</p>
+        </div>
+        <div class="arch-block">
+          <h3>⚡ Generator</h3>
+          <p>Llama-3-8B-Instruct via HuggingFace's Inference Router API. Synthesizes precise responses grounded in retrieved context.</p>
+        </div>
+        <div class="arch-block">
+          <h3>🧮 Embeddings</h3>
+          <p><code>sentence-transformers/all-MiniLM-L6-v2</code> — converts text into dense 384-dimensional vectors capturing semantic meaning.</p>
+        </div>
+        <div class="arch-block">
+          <h3>🗃️ Vector Store</h3>
+          <p>FAISS (Facebook AI Similarity Search) — efficient in-memory approximate nearest-neighbour lookup over embeddings.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stable Diffusion Theory -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Stable Diffusion Components</h2>
+        <span class="badge badge-pink">Criteria 4</span>
+      </div>
+      <div class="grid-4">
+        <div class="arch-block">
+          <h3>🔐 VAE</h3>
+          <p>Variational Autoencoder. Compresses images into a compact latent space (Encoder) and reconstructs them to pixels (Decoder). Only the Decoder is used at inference time.</p>
+        </div>
+        <div class="arch-block">
+          <h3>🔷 U-Net</h3>
+          <p>The core denoiser. Iteratively predicts and removes noise from the latent representation, guided by text embeddings through cross-attention layers.</p>
+        </div>
+        <div class="arch-block">
+          <h3>📝 CLIP Text Encoder</h3>
+          <p>Converts text prompts into embeddings that steer the U-Net through cross-attention, ensuring the output image matches prompt semantics.</p>
+        </div>
+        <div class="arch-block">
+          <h3>📅 Scheduler</h3>
+          <p>Controls the step-by-step noise removal process (DDIM, PNDM, etc.). More steps = higher quality. Negative prompts are applied via classifier-free guidance at each step.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- TAB: RAG PIPELINE                                                 -->
+  <!-- ================================================================ -->
+  <div class="tab-panel" id="tab-rag">
+    <div class="card">
+      <div class="card-header">
+        <h2>Legal RAG Pipeline</h2>
+        <span class="badge badge-purple">Criteria 2</span>
+        <span class="badge badge-green">Criteria 3</span>
+      </div>
+      <p>Query the sample Employment Contract using a Retrieval-Augmented approach. Switch prompt styles to demonstrate how <strong>Prompt Engineering</strong> controls output quality.</p>
+
+      <div class="grid-2">
+        <!-- Left: Prompt Style -->
+        <div>
+          <label class="form-label">Prompt Engineering Style</label>
+          <div class="radio-group">
+            <label class="radio-option selected" id="opt-0">
+              <input type="radio" name="style" value="Standard QA" checked onchange="selectRadio(0)"/>
+              <div>
+                <div class="label-text">Standard QA</div>
+                <div class="label-desc">Zero-shot factual retrieval — direct answers</div>
+              </div>
+            </label>
+            <label class="radio-option" id="opt-1">
+              <input type="radio" name="style" value="Legal Persona (Role-based)" onchange="selectRadio(1)"/>
+              <div>
+                <div class="label-text">Legal Persona</div>
+                <div class="label-desc">Role-based prompt — responds as a professional lawyer</div>
+              </div>
+            </label>
+            <label class="radio-option" id="opt-2">
+              <input type="radio" name="style" value="Summarizer (Few-Shot)" onchange="selectRadio(2)"/>
+              <div>
+                <div class="label-text">Summarizer</div>
+                <div class="label-desc">Constrained output — one-sentence summary only</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Right: Query + Result -->
+        <div>
+          <label class="form-label">Your Question</label>
+          <textarea id="rag-query" placeholder="e.g. What are the termination conditions?">What are the termination conditions?</textarea>
+          <div style="margin-top:14px">
+            <button class="btn btn-primary" id="rag-btn" onclick="runRAG()">
+              <div class="spinner"></div>
+              <span class="btn-text">⚡ Generate Answer</span>
+            </button>
+          </div>
+          <div id="rag-result" class="result-box" style="display:none">
+            <div class="result-label">🤖 RAG Response</div>
+            <div class="result-text" id="rag-text"></div>
+          </div>
+          <div id="rag-error" class="error-box" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- TAB: STABLE DIFFUSION                                             -->
+  <!-- ================================================================ -->
+  <div class="tab-panel" id="tab-sd">
+    <div class="card">
+      <div class="card-header">
+        <h2>Stable Diffusion Inference</h2>
+        <span class="badge badge-pink">Criteria 5</span>
+      </div>
+      <p>Generate images via FLUX.1-schnell on HuggingFace's Inference API. Use positive and negative prompts to demonstrate output variation and control.</p>
+
+      <div class="grid-2">
+        <!-- Left: Prompts -->
+        <div>
+          <div style="margin-bottom:16px">
+            <label class="form-label">Positive Prompt</label>
+            <textarea id="sd-prompt">A futuristic courtroom in cyberpunk style, glowing neon lights, digital holograms of legal documents, highly detailed, 4k digital art, cinematic lighting</textarea>
+          </div>
+          <div style="margin-bottom:18px">
+            <label class="form-label">Negative Prompt</label>
+            <textarea id="sd-neg" style="min-height:65px">blurry, low quality, distorted faces, messy, watermark, text</textarea>
+          </div>
+          <button class="btn btn-pink" id="sd-btn" onclick="runSD()">
+            <div class="spinner"></div>
+            <span class="btn-text">🎨 Generate Image</span>
+          </button>
+          <div id="sd-error" class="error-box" style="display:none"></div>
+        </div>
+
+        <!-- Right: Output -->
+        <div>
+          <div id="img-output">
+            <label class="form-label">Generated Output</label>
+            <img id="sd-img" src="" alt="Generated image"/>
+            <div class="img-analysis">
+              <strong>📊 Output Analysis:</strong> The positive prompt's style descriptors ("cyberpunk", "neon", "4k") guide the CLIP text encoder to steer the U-Net towards a specific aesthetic. The negative prompt suppresses unwanted artifacts by reducing their probability weight at each diffusion step — demonstrating <strong>Classifier-Free Guidance (CFG)</strong>.
+            </div>
+          </div>
+          <div id="img-placeholder">
+            <div class="ph-icon">🖼️</div>
+            <div>Your image will appear here</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
