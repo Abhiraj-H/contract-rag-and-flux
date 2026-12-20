@@ -161,6 +161,10 @@
         <!-- Right: Query + Result -->
         <div>
           <label class="form-label">Your Question</label>
+          <label class="form-label" for="document">Optional UTF-8 .txt contract · 64 KiB maximum</label>
+          <input type="file" accept=".txt,text/plain" id="document"/>
+          <p>Leave the token blank for local search. With a token, the question and retrieved excerpts go to Hugging Face. Use nonconfidential examples.</p>
+          <label for="rag-query">Question</label>
           <textarea id="rag-query" placeholder="e.g. What are the termination conditions?">What are the termination conditions?</textarea>
           <div style="margin-top:14px">
             <button class="btn btn-primary" id="rag-btn" onclick="runRAG()">
@@ -171,6 +175,7 @@
           <div id="rag-result" class="result-box" style="display:none">
             <div class="result-label">🤖 RAG Response</div>
             <div class="result-text" id="rag-text"></div>
+            <div id="sources" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1em"></div>
           </div>
           <div id="rag-error" class="error-box" style="display:none"></div>
         </div>

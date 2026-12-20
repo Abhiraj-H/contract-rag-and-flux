@@ -31,17 +31,22 @@ async function runRAG() {
   const resDiv = document.getElementById('rag-result');
   const errDiv = document.getElementById('rag-error');
 
-  if (!token) return alert('Please enter your HuggingFace API token first.');
+
   if (!query) return alert('Please enter a question.');
 
   btn.disabled = true; btn.classList.add('loading');
   resDiv.style.display = 'none'; errDiv.style.display = 'none';
 
   try {
+    const body = new FormData();
+    body.set('query', query);
+    body.set('style', style);
+    body.set('token', token);
+    const file = document.getElementById('document').files[0];
+    if (file) body.set('document', file);
     const res = await fetch('/api/rag', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, query, style })
+      body
     });
     const data = await res.json();
     if (data.error) {
@@ -49,6 +54,8 @@ async function runRAG() {
       errDiv.style.display = 'block';
     } else {
       document.getElementById('rag-text').textContent = data.answer;
+      document.getElementById('sources').textContent = data.document + '\n\n' +
+        data.sources.map(s => '[P' + s.passage + '] ' + s.text).join('\n\n');
       resDiv.style.display = 'block';
     }
   } catch (e) {
