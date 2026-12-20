@@ -1,77 +1,46 @@
-# GenAI Lab — RAG & Stable Diffusion Explorer 🚀
+# Contract Q&A and FLUX Image Studio
 
-A full-stack Generative AI application featuring a **Legal Document Assistant (RAG)** and **AI Image Generation (Stable Diffusion)**. Built with Flask, LangChain, and Hugging Face.
+A Flask app with two independent demos. Ask questions about a sample employment agreement using retrieval-augmented generation (RAG), or turn a text prompt into an image with FLUX.1-schnell.
 
-## ✨ Features
+## Try the contract assistant
 
-- **⚖️ Legal RAG Pipeline**: 
-  - Semantic search over legal contracts using **FAISS** and **Sentence Transformers**.
-  - Context-aware answers powered by **Llama-3-8B-Instruct**.
-  - Support for multiple prompt engineering styles (Standard, Legal Persona, Summarizer).
-- **🎨 AI Image Generation**: 
-  - Text-to-image generation using the **FLUX.1-schnell** model via Hugging Face.
-  - Full control over positive and negative prompts for precise visual outputs.
-- **💎 Premium UI**: 
-  - Modern, responsive dark-themed dashboard with glassmorphism effects.
-  - Interactive architecture visualizations.
+Open **RAG Pipeline** and ask **“How much notice must either party give to end the agreement?”** Compare the answer with [section 5 of the agreement](data/sample_contract.txt). The standard notice period is 30 days in writing. The same clause also describes an exception for a confidentiality breach.
 
-## 🛠️ Technology Stack
+Try the question again with **Summarizer**. Does the shorter answer preserve the exception?
 
-- **Backend**: Python, Flask
-- **GenAI Orchestration**: LangChain (LCEL)
-- **Vector Database**: FAISS
-- **Models**:
-  - LLM: Meta-Llama-3-8B-Instruct
-  - Embeddings: all-MiniLM-L6-v2
-  - Image Gen: FLUX.1-schnell
-- **Frontend**: HTML5, CSS3 (Vanilla), JavaScript (ES6+)
+1. On the first question, LangChain splits the sample into passages of up to 300 characters with up to 50 characters of overlap.
+2. MiniLM embeds the passages locally. FAISS stores the vectors in memory and finds the two closest passages for each question.
+3. Flask sends the question and those passages to Llama 3 8B Instruct through Hugging Face. The selected prompt requests a direct answer, a legal-style response or a one-sentence summary.
 
-## 🚀 Getting Started
+The app reads one bundled text file. Verify answers against the original agreement, especially when a clause contains exceptions.
 
-### Prerequisites
-- Python 3.10+
-- A Hugging Face Access Token (with Inference permissions)
+## Try image generation
 
-### Installation
+Open **Image Generation** and try *“A quiet courtroom at dusk, watercolor on textured paper.”* Change only the lighting and compare the results. This tab sends a separate prompt to FLUX.1-schnell and does not use the contract.
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/Abhiraj-H/GENAI_mini.git
-   cd GENAI_mini
-   ```
+## Run locally
 
-2. **Set up Virtual Environment**:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+Use Python 3.10 or newer and a Hugging Face token with inference access to the configured models.
 
-3. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the Application**:
-   ```bash
-   TOKENIZERS_PARALLELISM=false python app.py
-   ```
-
-5. **Access the App**:
-   Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
-
-## 📄 Project Structure
-```text
-.
-├── app.py                     # Flask server & RAG logic
-├── requirements.txt           # Python dependencies
-├── data/
-│   └── sample_contract.txt    # Dataset for RAG
-├── static/
-│   ├── index.html             # Frontend structure
-│   ├── style.css              # Premium styling
-│   └── script.js              # Frontend logic
-└── Final_Report_Abhiraj_Hiwale.md # Academic report
+```bash
+git clone https://github.com/Abhiraj-H/contract-rag-and-flux.git
+cd contract-rag-and-flux
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
 ```
 
----
-**Developed by Abhiraj Hiwale** (PRN: 123B1C001)
+On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell. Open [localhost:5000](http://127.0.0.1:5000) and enter your token in the local interface. The first question may take longer while MiniLM downloads.
+
+**Data handling.** The browser sends the token to the local Flask server, which uses it for Hugging Face requests. Use sample data and keep credentials out of the repository. Both demos depend on hosted model availability and account permissions.
+
+## Code
+
+| Component | Purpose |
+| --- | --- |
+| [Flask backend](app.py) | Defines the retrieval pipeline and the `/api/rag` and `/api/image` routes |
+| [Browser interface](static/index.html) | Presents the architecture, question form and image controls |
+| [Request handlers](static/script.js) | Submit prompts and display responses or errors |
+
+Built by Abhiraj Hiwale.

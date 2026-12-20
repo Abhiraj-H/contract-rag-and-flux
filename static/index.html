@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>GenAI Lab — RAG & Stable Diffusion</title>
-  <meta name="description" content="Interactive GenAI assignment demonstrating RAG pipelines with LangChain, prompt engineering, and Stable Diffusion image generation."/>
+  <title>Contract Q&amp;A and FLUX Image Studio</title>
+  <meta name="description" content="Ask questions about a sample employment agreement with RAG or create images with FLUX.1-schnell.">
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/static/style.css"/>
@@ -15,7 +15,7 @@
 <header>
   <div class="logo">🧬</div>
   <div>
-    <h1>GenAI Lab <span class="subtitle">RAG &amp; Stable Diffusion Explorer</span></h1>
+    <h1>Contract Q&amp;A <span class="subtitle">and FLUX Image Studio</span></h1>
   </div>
   <div class="header-right">
     <div class="status-dot"></div>
@@ -51,20 +51,18 @@
     <div class="card">
       <div class="card-header">
         <h2>Problem Definition</h2>
-        <span class="badge badge-purple">Criteria 1</span>
       </div>
-      <p><strong>Use Case: Legal Document Assistant.</strong> Legal professionals need to find specific clauses across hundreds of pages of contracts. Traditional keyword search misses semantic meaning. Our RAG solution retrieves semantically relevant chunks and feeds them to an LLM for grounded, hallucination-free responses.</p>
+      <p>Ask a question about the sample employment agreement. The app retrieves two relevant passages for Llama 3. Check the answer against the agreement because retrieval can miss exceptions.</p>
     </div>
 
     <!-- RAG Architecture -->
     <div class="card">
       <div class="card-header">
         <h2>RAG Architecture</h2>
-        <span class="badge badge-purple">Criteria 1</span>
       </div>
 
       <div class="arch-flow">
-        <div class="arch-node n-doc">📄 Legal Docs</div>
+        <div class="arch-node n-doc">📄 Sample contract</div>
         <div class="arch-arrow">→</div>
         <div class="arch-node n-embed">🔢 Embeddings<br><small>MiniLM-L6-v2</small></div>
         <div class="arch-arrow">→</div>
@@ -78,7 +76,7 @@
       <div class="grid-2">
         <div class="arch-block">
           <h3>🔍 Retriever</h3>
-          <p>Searches FAISS using cosine similarity on the embedded user query. Returns the top-K most relevant document chunks for context.</p>
+          <p>Finds the two passages closest to the question in the FAISS index.</p>
         </div>
         <div class="arch-block">
           <h3>⚡ Generator</h3>
@@ -90,7 +88,7 @@
         </div>
         <div class="arch-block">
           <h3>🗃️ Vector Store</h3>
-          <p>FAISS (Facebook AI Similarity Search) — efficient in-memory approximate nearest-neighbour lookup over embeddings.</p>
+          <p>FAISS (Facebook AI Similarity Search) — efficient in-memory nearest-neighbour lookup over embeddings.</p>
         </div>
       </div>
     </div>
@@ -98,8 +96,7 @@
     <!-- Stable Diffusion Theory -->
     <div class="card">
       <div class="card-header">
-        <h2>Stable Diffusion Components</h2>
-        <span class="badge badge-pink">Criteria 4</span>
+        <h2>Background on Stable Diffusion</h2>
       </div>
       <div class="grid-4">
         <div class="arch-block">
@@ -129,8 +126,6 @@
     <div class="card">
       <div class="card-header">
         <h2>Legal RAG Pipeline</h2>
-        <span class="badge badge-purple">Criteria 2</span>
-        <span class="badge badge-green">Criteria 3</span>
       </div>
       <p>Query the sample Employment Contract using a Retrieval-Augmented approach. Switch prompt styles to demonstrate how <strong>Prompt Engineering</strong> controls output quality.</p>
 
@@ -189,10 +184,9 @@
   <div class="tab-panel" id="tab-sd">
     <div class="card">
       <div class="card-header">
-        <h2>Stable Diffusion Inference</h2>
-        <span class="badge badge-pink">Criteria 5</span>
+        <h2>FLUX.1-schnell Image Generation</h2>
       </div>
-      <p>Generate images via FLUX.1-schnell on HuggingFace's Inference API. Use positive and negative prompts to demonstrate output variation and control.</p>
+      <p>Describe a scene to generate an image through Hugging Face. Support for negative prompts depends on the provider.</p>
 
       <div class="grid-2">
         <!-- Left: Prompts -->
@@ -218,7 +212,7 @@
             <label class="form-label">Generated Output</label>
             <img id="sd-img" src="" alt="Generated image"/>
             <div class="img-analysis">
-              <strong>📊 Output Analysis:</strong> The positive prompt's style descriptors ("cyberpunk", "neon", "4k") guide the CLIP text encoder to steer the U-Net towards a specific aesthetic. The negative prompt suppresses unwanted artifacts by reducing their probability weight at each diffusion step — demonstrating <strong>Classifier-Free Guidance (CFG)</strong>.
+              <strong>Try another version.</strong> Keep the subject and change the lighting or medium. Compare the new result with the first image.
             </div>
           </div>
           <div id="img-placeholder">
